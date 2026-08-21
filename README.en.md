@@ -87,29 +87,27 @@ python -m http.server 8000
 
 Each `prompts/**/<no>-<title>.md` file follows this structure:
 
-```markdown
----
-no: "001"
-title: "专栏长文结构师"
-category: "写作"
-tags: ["长文", "结构", "观点"]
----
+    ---
+    no: "001"
+    title: "专栏长文结构师"
+    category: "写作"
+    tags: ["长文", "结构", "观点"]
+    ---
 
-# 专栏长文结构师
+    # 专栏长文结构师
 
-A one-line description of what this prompt does.
+    A one-line description of what this prompt does.
 
-## Prompt
+    ## Prompt
 
-\`\`\`
-你是一位资深专栏作家……
-<replace angle-bracket variables with your actual input>
-\`\`\`
+    ```
+    你是一位资深专栏作家……
+    <replace angle-bracket variables with your actual input>
+    ```
 
-## 使用说明
+    ## 使用说明
 
-- Variable notes, usage tips, caveats.
-```
+    - Variable notes, usage tips, caveats.
 
 ### Field conventions
 
