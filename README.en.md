@@ -53,7 +53,7 @@ Open any `.md` file under `prompts/<category>/`, copy the code block under `## P
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/<your-username>/prompt-lab.git
+git clone https://github.com/skywave226/prompt-lab.git
 cd prompt-lab
 
 # 2. Read the JSON directly

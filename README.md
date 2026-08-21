@@ -53,7 +53,7 @@
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/<你的用户名>/prompt-lab.git
+git clone https://github.com/skywave226/prompt-lab.git
 cd prompt-lab
 
 # 2. 直接读取 JSON
