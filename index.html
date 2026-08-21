@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROMPT/LAB — 提示词实验室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Spline+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* ============ 设计令牌 · 新粗野主义 ============ */
+  :root{
+    --bg:        #f3ead8;   /* 暖米底 */
+    --paper:     #fffdf5;   /* 纸白 */
+    --ink:       #111111;
+    --ink-soft:  #2a2a2a;
+    --muted:     #6b6357;
+    --line:      #111111;
+
+    --yellow:    #ffd60a;   /* 电光黄 */
+    --magenta:   #ff3d8a;   /* 品红 */
+    --cyan:      #2ec4b6;   /* 青 */
+    --blue:      #3a86ff;
+    --lime:      #c5e063;
+
+    --shadow:    6px 6px 0 var(--ink);
+    --shadow-lg: 10px 10px 0 var(--ink);
+    --shadow-sm: 4px 4px 0 var(--ink);
+
+    --ff-display: "Bricolage Grotesque", system-ui, sans-serif;
+    --ff-body:    "Spline Sans", system-ui, sans-serif;
+    --ff-mono:    "JetBrains Mono", ui-monospace, monospace;
+
+    --maxw: 1320px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--ff-body);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x:hidden;
+    /* 网格点状底纹 */
+    background-image: radial-gradient(circle, rgba(17,17,17,.10) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+    background-position: -11px -11px;
+  }
+  ::selection{ background: var(--yellow); color: var(--ink); }
+
+  /* ============ 顶部导航 ============ */
+  header.site{
+    border-bottom: 3px solid var(--ink);
+    background: var(--bg);
+    position:sticky; top:0; z-index:50;
+  }
+  .nav{
+    max-width:var(--maxw); margin:0 auto;
+    padding:14px 28px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+  }
+  .brand{
+    font-family:var(--ff-display);
+    font-weight:800;
+    font-size:24px;
+    letter-spacing:-.03em;
+    display:flex; align-items:center; gap:0;
+  }
+  .brand .mark{
+    background: var(--ink); color: var(--yellow);
+    padding: 4px 10px 5px;
+    font-family:var(--ff-mono); font-size:18px; font-weight:700;
+    transform: rotate(-3deg);
+    margin-right: 10px;
+  }
+  .brand .slash{ color: var(--magenta); margin: 0 2px; }
+  .nav-links{
+    display:flex; align-items:center; gap:6px;
+    font-family:var(--ff-mono); font-size:13px; font-weight:500;
+    text-transform:uppercase; letter-spacing:.04em;
+  }
+  .nav-links a{
+    color:var(--ink); text-decoration:none;
+    padding:7px 14px; border:2px solid transparent;
+    transition: all .15s;
+  }
+  .nav-links a:hover{
+    background: var(--ink); color: var(--bg);
+  }
+  .nav-tag{
+    font-family:var(--ff-mono); font-size:11px; font-weight:700;
+    background: var(--cyan); color: var(--ink);
+    border:2px solid var(--ink);
+    padding:5px 10px;
+    box-shadow: var(--shadow-sm);
+    transform: rotate(2deg);
+  }
+  @media (max-width:760px){ .nav-links{ display:none; } .nav{ padding:12px 18px; } }
+
+  /* ============ Hero 粗野撞色 ============ */
+  .hero{
+    max-width:var(--maxw); margin:0 auto;
+    padding: 70px 28px 50px;
+    position:relative;
+  }
+  .hero-top{
+    display:flex; align-items:flex-start; justify-content:space-between;
+    gap:30px; margin-bottom:34px;
+  }
+  .badge-row{
+    display:flex; gap:10px; flex-wrap:wrap;
+  }
+  .badge{
+    font-family:var(--ff-mono); font-size:11.5px; font-weight:700;
+    text-transform:uppercase; letter-spacing:.06em;
+    border:2px solid var(--ink);
+    padding:5px 11px;
+    background: var(--paper);
+  }
+  .badge.y{ background: var(--yellow); }
+  .badge.m{ background: var(--magenta); color: var(--paper); }
+  .badge.c{ background: var(--cyan); }
+  .hero-meta{
+    font-family:var(--ff-mono); font-size:11.5px; font-weight:500;
+    text-align:right; line-height:1.7; color:var(--ink-soft);
+    text-transform:uppercase; letter-spacing:.06em;
+  }
+  .hero-meta b{ color: var(--magenta); }
+
+  h1.title{
+    font-family:var(--ff-display);
+    font-weight:800;
+    font-size: clamp(54px, 11vw, 156px);
+    line-height: .86;
+    letter-spacing:-.045em;
+    color:var(--ink);
+    text-transform:uppercase;
+  }
+  h1.title .out{
+    -webkit-text-stroke: 2.5px var(--ink);
+    color: transparent;
+  }
+  h1.title .y{
+    background: var(--yellow);
+    padding: 0 .08em;
+    display:inline-block;
+    box-shadow: var(--shadow);
+    transform: rotate(-1.5deg);
+    margin: 0 .04em;
+  }
+  h1.title .m{ color: var(--magenta); }
+
+  .hero-foot{
+    display:grid;
+    grid-template-columns: 1.3fr auto;
+    gap:40px;
+    align-items:end;
+    margin-top:48px;
+  }
+  .lede{
+    font-family:var(--ff-body);
+    font-size:19px; font-weight:500;
+    line-height:1.55;
+    color:var(--ink-soft);
+    max-width:52ch;
+    background: var(--paper);
+    border:2px solid var(--ink);
+    padding:22px 24px;
+    box-shadow: var(--shadow);
+    position:relative;
+  }
+  .lede::before{
+    content:"NOTE";
+    position:absolute; top:-13px; left:18px;
+    background: var(--magenta); color: var(--paper);
+    font-family:var(--ff-mono); font-size:11px; font-weight:700;
+    padding:2px 9px; letter-spacing:.1em;
+    border:2px solid var(--ink);
+  }
+  .lede mark{ background: var(--yellow); padding: 0 .15em; color: var(--ink); }
+  .stats{
+    display:flex; gap:14px;
+  }
+  .stat{
+    background: var(--paper);
+    border:2px solid var(--ink);
+    padding:14px 18px;
+    min-width:88px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat:nth-child(2){ background: var(--cyan); transform: translateY(8px); }
+  .stat:nth-child(3){ background: var(--yellow); }
+  .stat .n{
+    font-family:var(--ff-display); font-weight:800;
+    font-size:38px; line-height:1; letter-spacing:-.03em;
+  }
+  .stat .l{
+    font-family:var(--ff-mono); font-size:10px; font-weight:700;
+    text-transform:uppercase; letter-spacing:.08em;
+    margin-top:6px; color: var(--ink-soft);
+  }
+  @media (max-width:820px){
+    .hero{ padding:40px 18px 30px; }
+    .hero-top{ flex-direction:column; }
+    .hero-meta{ text-align:left; }
+    .hero-foot{ grid-template-columns:1fr; }
+    .stats{ flex-wrap:wrap; }
+  }
+
+  /* ============ 检索区 ============ */
+  .search-section{
+    max-width:var(--maxw); margin:0 auto;
+    padding: 24px 28px 56px;
+  }
+  .search-shell{
+    border:3px solid var(--ink);
+    background: var(--paper);
+    padding:22px 24px;
+    box-shadow: var(--shadow-lg);
+    position:relative;
+  }
+  .search-shell::before{
+    content:"SEARCH";
+    position:absolute; top:-15px; left:24px;
+    background: var(--ink); color: var(--yellow);
+    font-family:var(--ff-mono); font-size:12px; font-weight:700;
+    padding:3px 12px; letter-spacing:.14em;
+  }
+  .search-row{
+    display:flex; align-items:center; gap:14px;
+  }
+  .search-icon{
+    width:24px; height:24px; flex:0 0 auto; color:var(--ink);
+  }
+  #search{
+    flex:1; background:transparent; border:none; outline:none;
+    color:var(--ink);
+    font-family:var(--ff-body); font-size:20px; font-weight:500;
+    padding:6px 0;
+  }
+  #search::placeholder{ color:var(--muted); }
+  .search-kbd{
+    font-family:var(--ff-mono); font-size:11px; font-weight:700;
+    color:var(--ink);
+    border:2px solid var(--ink);
+    padding:3px 9px; letter-spacing:.06em;
+    background: var(--bg);
+  }
+  .filters{
+    display:flex; flex-wrap:wrap; gap:10px; margin-top:20px;
+    padding-top:20px; border-top:2px dashed var(--ink);
+  }
+  .chip{
+    font-family:var(--ff-mono); font-size:12.5px; font-weight:700;
+    text-transform:uppercase; letter-spacing:.04em;
+    color:var(--ink);
+    background: var(--paper);
+    border:2px solid var(--ink);
+    padding:7px 14px;
+    cursor:pointer;
+    transition: all .12s ease;
+    display:inline-flex; align-items:center; gap:8px;
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+  .chip .c-count{
+    font-size:10.5px; opacity:.6;
+  }
+  .chip:hover{
+    transform: translate(-2px,-2px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .chip:active{
+    transform: translate(3px,3px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+  .chip.active{
+    background: var(--ink); color: var(--yellow); border-color: var(--ink);
+  }
+  .chip.active .c-count{ color: var(--cyan); opacity:1; }
+  @media (max-width:760px){ .search-section{ padding:16px 18px 44px; } .search-shell{ padding:18px; } }
+
+  /* ============ 档案网格 ============ */
+  .archive{
+    max-width:var(--maxw); margin:0 auto;
+    padding: 6px 28px 80px;
+  }
+  .archive-head{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:24px; margin-bottom:34px; padding-bottom:16px;
+    border-bottom:3px solid var(--ink);
+  }
+  .archive-head h2{
+    font-family:var(--ff-display);
+    font-weight:800;
+    font-size: clamp(34px,5vw,58px);
+    letter-spacing:-.035em; line-height:.9;
+    text-transform:uppercase;
+  }
+  .archive-head h2 .out{
+    -webkit-text-stroke: 2px var(--ink); color: transparent;
+  }
+  .archive-head .count{
+    font-family:var(--ff-mono); font-size:13px; font-weight:700;
+    text-transform:uppercase; letter-spacing:.06em;
+    background: var(--paper); border:2px solid var(--ink);
+    padding:8px 14px; box-shadow: var(--shadow-sm);
+  }
+  .archive-head .count b{ color: var(--magenta); }
+
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap:26px;
+  }
+
+  .card{
+    position:relative;
+    background: var(--paper);
+    border:3px solid var(--ink);
+    padding:0;
+    display:flex; flex-direction:column;
+    overflow:hidden;
+    box-shadow: var(--shadow);
+    transition: transform .15s ease, box-shadow .15s ease;
+    opacity:0;
+    animation: pop .5s cubic-bezier(.2,.8,.3,1.2) forwards;
+  }
+  @keyframes pop{ from{ opacity:0; transform: translateY(20px) rotate(-1deg); } to{ opacity:1; transform:none; } }
+  .card:hover{
+    transform: translate(-4px,-4px);
+    box-shadow: var(--shadow-lg);
+  }
+  .card-head{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 18px;
+    border-bottom:2px solid var(--ink);
+    font-family:var(--ff-mono); font-size:11.5px; font-weight:700;
+    text-transform:uppercase; letter-spacing:.06em;
+  }
+  .card-no{ color: var(--ink-soft); }
+  .card-no b{ color: var(--magenta); }
+  .card-cat{
+    color: var(--ink);
+    border:2px solid var(--ink);
+    padding:3px 9px;
+    background: var(--paper);
+  }
+  /* 分类色带 */
+  .card[data-cat="写作"] .card-head{ background: var(--yellow); }
+  .card[data-cat="编程"] .card-head{ background: var(--cyan); }
+  .card[data-cat="设计"] .card-head{ background: var(--magenta); color: var(--paper); }
+  .card[data-cat="设计"] .card-no{ color: var(--paper); }
+  .card[data-cat="设计"] .card-no b{ color: var(--yellow); }
+  .card[data-cat="设计"] .card-cat{ background: var(--paper); color: var(--ink); }
+  .card[data-cat="营销"] .card-head{ background: var(--lime); }
+  .card[data-cat="教育"] .card-head{ background: var(--blue); color: var(--paper); }
+  .card[data-cat="教育"] .card-no{ color: var(--paper); }
+  .card[data-cat="教育"] .card-no b{ color: var(--yellow); }
+  .card[data-cat="教育"] .card-cat{ background: var(--paper); color: var(--ink); }
+  .card[data-cat="创意"] .card-head{ background: var(--paper); }
+  .card[data-cat="生活"] .card-head{ background: var(--yellow); }
+
+  .card-body{ padding:20px 22px 18px; display:flex; flex-direction:column; flex:1; }
+
+  .card h3{
+    font-family:var(--ff-display);
+    font-weight:800;
+    font-size:24px; line-height:1.05;
+    letter-spacing:-.025em;
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .card h3 .v{ color: var(--magenta); }
+  .card .desc{
+    font-family:var(--ff-body);
+    font-size:14.5px; line-height:1.55; font-weight:500;
+    color:var(--ink-soft);
+    margin-bottom:18px;
+  }
+
+  .prompt-box{
+    background: var(--ink);
+    border:2px solid var(--ink);
+    padding:14px 16px;
+    margin-bottom:16px;
+    position:relative;
+    flex:1;
+  }
+  .prompt-box::after{
+    content:"$";
+    position:absolute; top:10px; right:14px;
+    color: var(--yellow);
+    font-family:var(--ff-mono); font-size:13px; font-weight:700;
+  }
+  .prompt-text{
+    font-family:var(--ff-mono);
+    font-size:12px; line-height:1.65;
+    color: #d8d3c4;
+    max-height:122px; overflow:hidden;
+    white-space:pre-wrap;
+    mask-image: linear-gradient(180deg, #000 72%, transparent);
+    -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent);
+  }
+  .prompt-text .v{ color: var(--yellow); background: rgba(255,214,10,.12); }
+
+  .card-foot{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px;
+  }
+  .tags{ display:flex; flex-wrap:wrap; gap:4px 8px; }
+  .tag{
+    font-family:var(--ff-mono); font-size:10.5px; font-weight:700;
+    text-transform:uppercase; letter-spacing:.04em;
+    color: var(--ink-soft);
+  }
+  .tag + .tag::before{ content:"/"; margin-right:6px; color: var(--magenta); }
+  .copy-btn{
+    font-family:var(--ff-mono); font-size:11.5px; font-weight:700;
+    text-transform:uppercase; letter-spacing:.06em;
+    color:var(--ink);
+    background: var(--yellow);
+    border:2px solid var(--ink);
+    padding:7px 13px;
+    cursor:pointer;
+    display:inline-flex; align-items:center; gap:7px;
+    box-shadow: 3px 3px 0 var(--ink);
+    transition: all .12s ease;
+    flex:0 0 auto;
+  }
+  .copy-btn:hover{
+    transform: translate(-2px,-2px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .copy-btn:active{
+    transform: translate(3px,3px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+  .copy-btn.copied{
+    background: var(--cyan);
+  }
+  .copy-btn svg{ width:13px; height:13px; }
+
+  .empty{
+    grid-column:1/-1;
+    text-align:center; padding:70px 20px;
+    border:3px dashed var(--ink);
+    background: var(--paper);
+  }
+  .empty .big{
+    font-family:var(--ff-display); font-weight:800; font-size:48px;
+    text-transform:uppercase; letter-spacing:-.03em; margin-bottom:8px;
+  }
+  .empty .small{ font-family:var(--ff-mono); font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.1em; color: var(--muted); }
+
+  /* ============ 横幅 ============ */
+  .marquee{
+    background: var(--ink);
+    color: var(--yellow);
+    border-top:3px solid var(--ink);
+    border-bottom:3px solid var(--ink);
+    overflow:hidden;
+    padding: 14px 0;
+    font-family:var(--ff-display); font-weight:800;
+    font-size: 26px; text-transform:uppercase; letter-spacing:-.01em;
+    white-space:nowrap;
+  }
+  .marquee-track{
+    display:inline-block;
+    animation: scroll 22s linear infinite;
+  }
+  .marquee-track span{ margin: 0 22px; }
+  .marquee-track .dot{ color: var(--magenta); }
+  .marquee-track .c{ color: var(--cyan); }
+  @keyframes scroll{ from{ transform: translateX(0); } to{ transform: translateX(-50%); } }
+
+  /* ============ 页脚 ============ */
+  footer{
+    background: var(--ink);
+    color: var(--paper);
+    border-top: 3px solid var(--ink);
+  }
+  .foot{
+    max-width:var(--maxw); margin:0 auto;
+    padding:54px 28px 30px;
+    display:grid; grid-template-columns: 1.6fr 1fr 1fr; gap:40px;
+  }
+  .foot h4{
+    font-family:var(--ff-mono); font-size:12px; font-weight:700;
+    text-transform:uppercase; letter-spacing:.12em; color: var(--yellow); margin-bottom:18px;
+  }
+  .foot p, .foot a{
+    font-family:var(--ff-body); font-size:15px; font-weight:500; color: #d8d3c4;
+    text-decoration:none; display:block; margin-bottom:9px;
+    transition:color .15s;
+  }
+  .foot a:hover{ color: var(--magenta); }
+  .foot .colophon{
+    font-family:var(--ff-display); font-weight:800; font-size:30px;
+    color: var(--paper); line-height:1; letter-spacing:-.03em; text-transform:uppercase;
+    max-width:18ch;
+  }
+  .foot .colophon .y{ color: var(--yellow); }
+  .foot-bottom{
+    max-width:var(--maxw); margin:0 auto;
+    padding:18px 28px 28px;
+    border-top:2px solid #2a2a2a;
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--ff-mono); font-size:11.5px; font-weight:600;
+    text-transform:uppercase; letter-spacing:.08em;
+    color: #888;
+  }
+  @media (max-width:760px){
+    .foot{ grid-template-columns:1fr; padding:36px 18px 24px; gap:28px; }
+    .foot-bottom{ flex-direction:column; gap:10px; padding:16px 18px 24px; text-align:center; }
+  }
+
+  /* 顶部细线滚动进度 */
+  .progress{
+    position:fixed; top:0; left:0; height:4px; width:0;
+    background: var(--magenta);
+    z-index:60; transition:width .1s linear;
+  }
+
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s cubic-bezier(.2,.8,.3,1); }
+  .reveal.in{ opacity:1; transform:none; }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<header class="site">
+  <div class="nav">
+    <div class="brand">
+      <span class="mark">P</span>PROMPT<span class="slash">/</span>LAB
+    </div>
+    <nav class="nav-links">
+      <a href="#archive">档案</a>
+      <a href="#footer">关于</a>
+    </nav>
+    <div class="nav-tag">VOL.01 · 2026</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-top">
+      <div class="badge-row">
+        <span class="badge y">★ 精选</span>
+        <span class="badge">12 条目</span>
+        <span class="badge c">08 分类</span>
+      </div>
+      <div class="hero-meta">
+        EST. 2026<br>
+        <b>提示词实验室</b><br>
+        CURATED × REMIXED
+      </div>
+    </div>
+
+    <h1 class="title">
+      <span class="out">提示词</span><br>
+      <span class="y">实验室</span><br>
+      <span class="m">/ REMIX</span>
+    </h1>
+
+    <div class="hero-foot">
+      <p class="lede">
+        这里不是模板堆叠场。每一则提示词都经过<mark>拆解、改写、压力测试</mark>——为思考者准备的、可与语言模型共谋的硬核手艺。复制它，改造它，让它成为你自己的武器。
+      </p>
+      <div class="stats">
+        <div class="stat"><div class="n">12</div><div class="l">条目</div></div>
+        <div class="stat"><div class="n">08</div><div class="l">分类</div></div>
+        <div class="stat"><div class="n">∞</div><div class="l">可演绎</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 滚动横幅 ===== -->
+  <div class="marquee">
+    <div class="marquee-track">
+      <span>WRITE</span><span class="dot">●</span><span>CODE</span><span class="dot">●</span><span>DESIGN</span><span class="dot">●</span><span>MARKET</span><span class="dot">●</span><span class="c">LEARN</span><span class="dot">●</span><span>CREATE</span><span class="dot">●</span><span>LIVE</span><span class="dot">●</span>
+      <span>WRITE</span><span class="dot">●</span><span>CODE</span><span class="dot">●</span><span>DESIGN</span><span class="dot">●</span><span>MARKET</span><span class="dot">●</span><span class="c">LEARN</span><span class="dot">●</span><span>CREATE</span><span class="dot">●</span><span>LIVE</span><span class="dot">●</span>
+    </div>
+  </div>
+
+  <!-- ===== 检索 ===== -->
+  <section class="search-section reveal">
+    <div class="search-shell">
+      <div class="search-row">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="search" type="text" placeholder="检索关键词、场景或意图…" autocomplete="off">
+        <span class="search-kbd">⌘ K</span>
+      </div>
+      <div class="filters" id="filters"></div>
+    </div>
+  </section>
+
+  <!-- ===== 档案网格 ===== -->
+  <section class="archive" id="archive">
+    <div class="archive-head reveal">
+      <h2><span class="out">档案</span> 目录</h2>
+      <div class="count">显示 <b id="vis-count">0</b> / <span id="tot-count">0</span></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+</main>
+
+<footer id="footer">
+  <div class="foot">
+    <div>
+      <h4>关于实验室</h4>
+      <p class="colophon">收录 · 甄选 · <span class="y">改造</span> 高质量中文提示词。</p>
+    </div>
+    <div>
+      <h4>卷宗</h4>
+      <a href="#archive">写作 · 编程 · 设计</a>
+      <a href="#archive">营销 · 教育 · 创意</a>
+      <a href="#archive">商业 · 生活</a>
+    </div>
+    <div>
+      <h4>联系</h4>
+      <a href="#">投稿一则提示词</a>
+      <a href="#">订阅月度精选</a>
+      <a href="#">反馈与勘误</a>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 PROMPT/LAB</span>
+    <span>SET IN BRICOLAGE × JETBRAINS MONO</span>
+  </div>
+</footer>
+
+<script>
+/* ============ 提示词数据 ============ */
+const PROMPTS = [
+  {
+    no:"001", cat:"写作", title:"专栏长文结构师",
+    desc:"把一个模糊的观点，扩展成有起承转合的深度长文骨架。",
+    tags:["长文","结构","观点"],
+    prompt:`你是一位资深专栏作家。请围绕主题「<话题>」撰写一篇约 2000 字的深度长文。
+
+要求：
+1. 开头用一个反常识的具体场景切入，3 句话内抛出核心论点。
+2. 正文分 4 个小节，每节用一句格言式小标题领起，论点—论据—反诘—收束。
+3. 至少引用 2 个真实案例或数据，避免空泛。
+4. 结尾不要总结，而是抛出一个让读者悬而未决的追问。
+语气：冷静、克制、有智识的锋芒，拒绝鸡汤。`
+  },
+  {
+    no:"002", cat:"写作", title:"邮件降噪改写器",
+    desc:"把啰嗦的情绪化邮件，改写成专业、清晰、行动导向的版本。",
+    tags:["邮件","职场","改写"],
+    prompt:`请将下面这封邮件改写得专业而高效：
+
+「<粘贴原邮件>」
+
+改写原则：
+- 删除所有情绪化措辞与重复表述。
+- 第一句即点明目的与期望对方采取的行动。
+- 用短句，每段不超过 3 行。
+- 把背景信息压缩成 1-2 句，把"我需要你做什么"放在显眼位置。
+- 语气礼貌但坚定，不带歉意。`
+  },
+  {
+    no:"003", cat:"编程", title:"代码侦探诊断",
+    desc:"不给答案，先引导你定位 bug 根因，培养排查直觉。",
+    tags:["调试","思维","根因"],
+    prompt:`我有一段出错的代码（语言：<语言>）。请不要直接给我修复后的代码，而是扮演一位耐心的调试教练：
+
+<粘贴代码>
+
+请按以下步骤引导我：
+1. 先复述你对这段代码意图的理解，确认是否正确。
+2. 指出 2-3 个最可能的疑点，按可能性排序，并说明你的推理。
+3. 对每个疑点，给我一个"如何验证"的具体方法（打印什么、断点设在哪、用什么输入触发）。
+4. 最后再给出修复建议，但解释清楚"为什么这样改"而非"改成什么"。`
+  },
+  {
+    no:"004", cat:"编程", title:"架构权衡访谈",
+    desc:"像资深架构师那样，逼你思考技术选型背后的取舍。",
+    tags:["架构","选型","取舍"],
+    prompt:`我想在项目里采用「<技术方案，如：消息队列选 Kafka>」。请扮演一位有 15 年经验的架构师对我做反向访谈：
+
+不要直接评价方案好坏，而是依次问我这些问题，等我回答后再追问下一层：
+1. 这个方案要解决的核心问题是什么？不解决会怎样？
+2. 你预计的规模（QPS / 数据量 / 团队人数）是多少？
+3. 如果这个方案明天就崩了，最可能的失效方式是什么？
+4. 有没有更简单的替代？为什么你没选它？
+
+每轮只问 1 个问题，基于我的回答指出盲点，最后给一份"取舍清单"。`
+  },
+  {
+    no:"005", cat:"设计", title:"设计简报翻译官",
+    desc:"把客户模糊的"想要高级感"，翻译成设计师能执行的具体方向。",
+    tags:["需求","沟通","方向"],
+    prompt:`客户对我们说：「<粘贴客户原话，如：要那种高级一点、年轻化、又有科技感>」
+
+请扮演资深设计总监，把这句话翻译成一份可执行的设计简报：
+1. 解构：客户真正的潜台词是什么？他嘴上说的和实际想要的差在哪？
+2. 关键词转译：把"高级/年轻/科技"翻译成具体的视觉语言（色相、明度、字重、留白比例、材质暗示）。
+3. 给出 3 个截然不同的方向，每个方向配一句一句话定位 + 3 个参考意象词。
+4. 指出这个需求里最可能踩的 1 个坑，以及如何向客户规避。`
+  },
+  {
+    no:"006", cat:"设计", title:"配色叙事生成",
+    desc:"不只是配色板，而是讲清楚每种颜色承担的情绪角色。",
+    tags:["配色","情绪","叙事"],
+    prompt:`为「<项目主题，如：一款面向独立创作者的笔记 App>」生成一套配色方案。
+
+不要只给色值，请为每个颜色写一句"它在叙事中扮演什么角色"：
+- 主色（Hero）：承担什么情绪？为什么是它而非相邻色？
+- 辅助色（Support）：如何与主色形成张力？
+- 点缀色（Accent）：出现在哪里、为什么稀缺？
+- 中性色（Ground）：承担留白与呼吸。
+
+每个色值用 HEX 给出，并说明在界面里它最该出现在哪个区域、占比多少。`
+  },
+  {
+    no:"007", cat:"营销", title:"卖点三棱镜",
+    desc:"把一个产品功能，折射成三种不同受众听得懂的利益。",
+    tags:["文案","卖点","受众"],
+    prompt:`我的产品有这样一个功能：「<描述功能>」。
+
+请把它转写成针对三类不同受众的卖点文案：
+1. 给务实者（采购/老板）：讲 ROI、效率、风险规避，用数字。
+2. 给体验者（终端用户）：讲感受、省下了什么麻烦、生活变怎样。
+3. 给信仰者（行业布道者）：讲它代表的趋势、为什么是未来。
+
+每段不超过 60 字，开头第一句必须是那个受众会说的人话。最后指出：三类文案共享的"底层价值"是什么。`
+  },
+  {
+    no:"008", cat:"营销", title:"标题压力测试",
+    desc:"给 10 个标题候选，并自我批判，留下最强的 3 个。",
+    tags:["标题","测试","优化"],
+    prompt:`我要为「<内容主题>」起标题。请先给我 10 个风格各异的候选（疑问/数字/反常识/故事/利益/悬念…各占 2 个）。
+
+然后扮演一位严苛的编辑，对每个标题做压力测试：
+- 它能通过"3 秒滚动测试"吗？
+- 它承诺的东西正文真的兑现了吗？
+- 它是不是套在任何文章上都成立的废话？
+
+最后只保留 3 个，并解释为什么是这 3 个、其余被淘汰的核心原因。`
+  },
+  {
+    no:"009", cat:"教育", title:"概念降维讲解",
+    desc:"用费曼技巧，把复杂概念讲到外行也能复述。",
+    tags:["费曼","讲解","理解"],
+    prompt:`请用费曼技巧讲解概念「<概念名>」，目标读者是<背景，如：刚入行的新人>。
+
+结构：
+1. 一句话定义（不能用术语解释术语）。
+2. 一个生活化的比喻，比喻里每个部件都要能对应回原概念的某个部分。
+3. 常见的 3 个误解，以及为什么人们会这样误解。
+4. 一道"如果听懂了就能答对"的小测验题（不要直接给答案，让我先答）。
+
+要求：全程不许出现"简单来说"这种偷懒过渡词。`
+  },
+  {
+    no:"010", cat:"教育", title:"学习路径建筑师",
+    desc:"为零基础者画出一条 90 天可达的学习地图，带里程碑。",
+    tags:["路径","计划","里程碑"],
+    prompt:`我想从零学习「<技能，如：数据可视化>」，每天可投入 1.5 小时，目标 90 天后能独立完成「<具体产出物>」。
+
+请设计一条学习路径：
+1. 把 90 天拆成 3 个阶段，每个阶段给出"结束时你应该能做到"的具体能力（可验证，不是"理解"）。
+2. 每阶段推荐 1 本核心资源 + 1 个实践项目，项目难度递进。
+3. 标出 3 个最容易中途放弃的"危险点"，以及对应的破局方法。
+4. 给出第 30 / 60 / 90 天的自测题，用来判断是否该进入下一阶段。`
+  },
+  {
+    no:"011", cat:"创意", title:"创意突变引擎",
+    desc:"给一个平庸的点子做三次"基因突变"，逼出意想不到的变体。",
+    tags:["创意","变体","破局"],
+    prompt:`我有一个听起来很普通的点子：「<描述你的点子>」。
+
+请对它做三次"基因突变"，每次只改变一个维度：
+- 突变 A（改变受众）：把它服务给一个完全相反的人群，会变成什么？
+- 突变 B（改变介质）：如果它只能通过声音/触觉/气味存在呢？
+- 突变 C（改变约束）：把它的时间预算砍到 1/10，或成本砍到 0，会逼出什么？
+
+每次突变后，给出一个具体可执行的新版本描述（不是抽象方向）。最后评价：哪次突变最有可能成为真正的机会，为什么。`
+  },
+  {
+    no:"012", cat:"生活", title:"决策预演室",
+    desc:"在做一个艰难决定前，先在沙盘里预演它的三种未来。",
+    tags:["决策","沙盘","未来"],
+    prompt:`我正在犹豫一个决定：「<描述你的决定，含背景与选项>」。
+
+请扮演一位冷静的战略顾问，帮我做"未来预演"：
+1. 假设我选了 A，一年后最理想的样子是什么？最糟的样子是什么？
+2. 假设我选了 B，同样预演理想与最糟。
+3. 哪个选项的"最糟"是我能承受的？哪个的"最理想"是我真正想要的？
+4. 追问我一个我自己可能没意识到的、藏在决定背后的真实动机。
+
+不要替我做决定，但要让我做完预演后，答案自然浮现。`
+  }
+];
+
+/* ============ 渲染 ============ */
+const grid = document.getElementById('grid');
+const filtersEl = document.getElementById('filters');
+const searchInput = document.getElementById('search');
+const visCount = document.getElementById('vis-count');
+const totCount = document.getElementById('tot-count');
+
+const cats = ['全部', ...Array.from(new Set(PROMPTS.map(p=>p.cat)))];
+function catCount(c){ return c==='全部' ? PROMPTS.length : PROMPTS.filter(p=>p.cat===c).length; }
+
+let activeCat = '全部';
+let kw = '';
+
+function buildFilters(){
+  filtersEl.innerHTML = cats.map(c=>`
+    <button class="chip ${c===activeCat?'active':''}" data-cat="${c}">
+      ${c}<span class="c-count">${String(catCount(c)).padStart(2,'0')}</span>
+    </button>`).join('');
+  filtersEl.querySelectorAll('.chip').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      activeCat = btn.dataset.cat;
+      filtersEl.querySelectorAll('.chip').forEach(b=>b.classList.toggle('active', b===btn));
+      render();
+    });
+  });
+}
+
+function escapeHtml(s){ return s.replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function highlight(text, keyword){
+  if(!keyword) return escapeHtml(text);
+  const esc = escapeHtml(text);
+  const re = new RegExp('('+keyword.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  return esc.replace(re, '<span class="v">$1</span>');
+}
+
+function render(){
+  const list = PROMPTS.filter(p=>{
+    const catOk = activeCat==='全部' || p.cat===activeCat;
+    const k = kw.trim().toLowerCase();
+    const kwOk = !k || (p.title+p.desc+p.cat+p.tags.join('')+p.prompt).toLowerCase().includes(k);
+    return catOk && kwOk;
+  });
+
+  totCount.textContent = String(PROMPTS.length).padStart(2,'0');
+  visCount.textContent = String(list.length).padStart(2,'0');
+
+  if(list.length===0){
+    grid.innerHTML = `<div class="empty"><div class="big">404</div><div class="small">空无一物 · 换个关键词或重置筛选</div></div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map((p,i)=>{
+    const titleHtml = highlight(p.title, kw);
+    return `
+    <article class="card" data-cat="${p.cat}" style="animation-delay:${i*55}ms">
+      <div class="card-head">
+        <span class="card-no">№ <b>${p.no}</b></span>
+        <span class="card-cat">${p.cat}</span>
+      </div>
+      <div class="card-body">
+        <h3>${titleHtml}</h3>
+        <p class="desc">${highlight(p.desc, kw)}</p>
+        <div class="prompt-box">
+          <div class="prompt-text">${highlight(p.prompt, kw)}</div>
+        </div>
+        <div class="card-foot">
+          <div class="tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+          <button class="copy-btn" data-prompt="${escapeHtml(p.prompt)}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            复制
+          </button>
+        </div>
+      </div>
+    </article>`;
+  }).join('');
+
+  grid.querySelectorAll('.copy-btn').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const text = btn.dataset.prompt;
+      try{
+        await navigator.clipboard.writeText(text);
+      }catch(e){
+        const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      const original = btn.innerHTML;
+      btn.classList.add('copied');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6 9 17l-5-5"/></svg>已复制';
+      setTimeout(()=>{ btn.classList.remove('copied'); btn.innerHTML=original; }, 1500);
+    });
+  });
+}
+
+buildFilters();
+render();
+
+/* ============ 搜索 ============ */
+let searchTimer;
+searchInput.addEventListener('input', e=>{
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(()=>{ kw = e.target.value; render(); }, 120);
+});
+document.addEventListener('keydown', e=>{
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); searchInput.focus(); searchInput.select(); }
+  if(e.key==='Escape' && document.activeElement===searchInput){ searchInput.value=''; kw=''; render(); searchInput.blur(); }
+});
+
+/* ============ 滚动进度 + 入场 ============ */
+const progress = document.getElementById('progress');
+window.addEventListener('scroll', ()=>{
+  const h = document.documentElement;
+  const sc = h.scrollTop / (h.scrollHeight - h.clientHeight);
+  progress.style.width = (sc*100)+'%';
+}, {passive:true});
+
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+}, {threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
